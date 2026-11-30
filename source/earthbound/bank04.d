@@ -449,7 +449,7 @@ ushort getScreenAngle(short x1, short y1, short x2, short y2) {
 		x0E |= 0b0001;
 	}
 	if ((x0E & 0b1100) != 0) { // either x1 == x2 or y1 == y2, which means a right angle
-		return unknownC41FC5[x0E];
+		return cardinalAngles[x0E];
 	}
 	short x08 = cast(short)(x0E * 2);
 	short a = cast(short)(yDist << 8);
@@ -473,7 +473,7 @@ ushort getScreenAngle(short x1, short y1, short x2, short y2) {
 	}
 	a *= 2;
 	XBA(a);
-	return cast(ushort)(a + unknownC41FC5[x08 / 2]);
+	return cast(ushort)(a + cardinalAngles[x08 / 2]);
 }
 
 unittest {
@@ -486,7 +486,7 @@ unittest {
 }
 
 /// $C41FC5
-immutable ushort[13] unknownC41FC5 = [
+immutable ushort[13] cardinalAngles = [
 	0x4000,
 	0x8000,
 	0x0000,
