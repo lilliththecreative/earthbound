@@ -693,7 +693,7 @@ void printString(short length, const(ubyte)* text) {
 }
 
 /// $C10F40
-void unknownC10F40(short window) {
+void clearWindow(short window) {
 	if (window == Window.invalid) {
 		return;
 	}
@@ -713,7 +713,7 @@ void unknownC10F40(short window) {
 
 /// $C10FA3 - Clears the focused window
 void clearFocusWindow() {
-	unknownC10F40(currentFocusWindow);
+	clearWindow(currentFocusWindow);
 }
 
 /// $C10FAC
@@ -1304,12 +1304,12 @@ short selectionMenu(short cancelable) {
 }
 
 /// $C11F5A
-void unknownC11F5A(void function(short) arg1) {
+void setMenuCallback(void function(short) arg1) {
 	windowStats[windowTable[currentFocusWindow]].menuCallback = arg1;
 }
 
 /// $C11F8A
-void unknownC11F8A() {
+void resetMenuCallback() {
 	windowStats[windowTable[currentFocusWindow]].menuCallback = null;
 }
 
@@ -1781,7 +1781,7 @@ void printYouWon() {
  * This code is unused and was never updated for Earthbound's character set
  * Original_Address: $(DOLLAR)C12CCC
  */
-void unknownC12CCC(short value) {
+void integerToString(short value) {
 	ubyte* buffer = &numberTextBuffer[0];
 	for (short i = 10000; i != 0; i /= 10) {
 		(buffer++)[0] = cast(ubyte)(((value / i) & 0xFF) + '0');
@@ -1790,7 +1790,7 @@ void unknownC12CCC(short value) {
 }
 
 /// $C12D17
-void unknownC12D17(short arg1) {
+void hpPPFlipout(short arg1) {
 	if ((hpPPMeterFlipoutMode == 0) && (arg1 != 0)) {
 		for (short i = 0; 4 > i; i++) {
 			hpPPMeterFlipoutModeHPBackups[i] = partyCharacters[i].hp.target;
@@ -1942,7 +1942,7 @@ void debugYButtonMenu() {
 				teleport(WarpPreset.debugWarp);
 				break;
 			case 20:
-				unknownC12D17(hpPPMeterFlipoutMode == 0 ? 1 : 0);
+				hpPPFlipout(hpPPMeterFlipoutMode == 0 ? 1 : 0);
 				break;
 			case 21:
 				startReplay();
@@ -2033,12 +2033,12 @@ const(ubyte)* check() {
 }
 
 /// $C1339E
-void unknownC1339E(short arg1) {
+void createInventoryWindow(short arg1) {
 	return addCharacterInventoryToWindow(arg1, Window.inventory);
 }
 
 /// $C133A7
-void unknownC133A7(short arg1) {
+void createItemTargettingWindow(short arg1) {
 	return addCharacterInventoryToWindow(arg1, Window.unknown2c);
 }
 
@@ -2095,7 +2095,7 @@ void openMenuButton() {
 						swapRaisedHPPPWindow(0);
 					} else {
 						openEquipSelectWindow(0);
-						character = charSelectPrompt(0, 1, &unknownC1339E, null);
+						character = charSelectPrompt(0, 1, &createInventoryWindow, null);
 					}
 					// no character chosen, go back to main menu
 					if (character == 0) {
@@ -2160,8 +2160,8 @@ void openMenuButton() {
 									x1A = 0;
 									continue;
 								case 4: //help
-									unknownC10F40(0);
-									unknownC10F40(2);
+									clearWindow(0);
+									clearWindow(2);
 									restoreMenuBackup = 0xFF;
 									createWindow(Window.textStandard);
 									displayText(getTextBlock(itemData[getCharacterItem(cast(short)character, selectedItem)].helpText));
@@ -2178,7 +2178,7 @@ void openMenuButton() {
 									clearFocusWindow();
 									restoreFocusToInventory = 1;
 									openEquipSelectWindow(3);
-									short targetCharacter = charSelectPrompt(2, 1, &unknownC133A7, null);
+									short targetCharacter = charSelectPrompt(2, 1, &createItemTargettingWindow, null);
 									closeEquipSelectWindow();
 									closeWindow(Window.unknown2c);
 									if (targetCharacter == 0) {
@@ -2533,7 +2533,7 @@ short ebStrcmp(ubyte* ptr1, ubyte* ptr2) {
 
 /// $C140B0
 void* cc1C01(DisplayTextState* arg1, ubyte arg2) {
-	unknownC19249(arg2 == 0 ? cast(short)getSubRegister() : arg2);
+	displayStat(arg2 == 0 ? cast(short)getSubRegister() : arg2);
 	return null;
 }
 
@@ -2715,7 +2715,7 @@ void* cc1C06(DisplayTextState* arg1, ubyte arg2) {
 
 /// $C14723
 void* cc1910(DisplayTextState* arg1, ubyte arg2) {
-	setMainRegister(MainRegister(unknownC190E6(arg2 == 0 ? cast(short)getSubRegister() : arg2)));
+	setMainRegister(MainRegister(getPartyMemberIndex(arg2 == 0 ? cast(short)getSubRegister() : arg2)));
 	return null;
 }
 
@@ -2966,9 +2966,9 @@ void* cc1F81(DisplayTextState* arg1, ubyte arg2) {
 /// $C14FD7
 void* cc1C02(DisplayTextState* arg1, ubyte arg2) {
 	if (arg2 == 0xFF) {
-		unknownC1931B(cast(short)getActiveWindowAddress().mainRegister.integer);
+		displayCharacterName(cast(short)getActiveWindowAddress().mainRegister.integer);
 	} else {
-		unknownC1931B(arg2 != 0 ? arg2 : cast(short)getSubRegister());
+		displayCharacterName(arg2 != 0 ? arg2 : cast(short)getSubRegister());
 	}
 	return null;
 }
@@ -3231,7 +3231,7 @@ void* cc180D(DisplayTextState* arg1, ubyte arg2) {
 	short tmp = getCCParameters!ArgType(arg2).character.useVariableIfZero(getMainRegister().integer);
 	switch (getCCParameters!ArgType(arg2).unknown) {
 		case 1:
-			unknownC1952F(tmp);
+			printAllStats(tmp);
 			break;
 		case 2:
 			nullC3EF23(tmp);
@@ -4031,7 +4031,7 @@ void* cc1ATree(DisplayTextState* arg1, ubyte arg2) {
 		case 0x06:
 			return &cc1A06;
 		case 0x07:
-			setMainRegister(MainRegister(unknownC19A43()));
+			setMainRegister(MainRegister(displayEscargoExpressItems()));
 			break;
 		case 0x08:
 			setMainRegister(MainRegister(selectionMenu(0)));
@@ -4830,7 +4830,7 @@ short equipItem(short arg1, short arg2) {
 }
 
 /// $C190E6
-short unknownC190E6(short arg1) {
+short getPartyMemberIndex(short arg1) {
 	return gameState.partyMemberIndex[arg1 - 1];
 }
 
@@ -4893,7 +4893,7 @@ void printItemName(short arg1) {
 }
 
 /// $C19249
-void unknownC19249(short arg1) {
+void displayStat(short arg1) {
 	if ((cc1C01Table[arg1].size & 0x80) != 0) {
 		switch (cc1C01Table[arg1].size & 0x7F) {
 			case 1:
@@ -4912,7 +4912,7 @@ void unknownC19249(short arg1) {
 }
 
 /// $C1931B
-void unknownC1931B(short arg1) {
+void displayCharacterName(short arg1) {
 	if (arg1 > 4) {
 		if (arg1 == PartyMember.king) {
 			if (allowTextOverflow != 0) {
@@ -4971,7 +4971,7 @@ ushort openPhoneMenu() {
 }
 
 /// $C1952F
-void unknownC1952F(short arg1) {
+void printAllStats(short arg1) {
 	arg1--;
 	setInstantPrinting();
 	createWindow(Window.statusMenu);
@@ -5088,7 +5088,7 @@ short unknownC19A11(short arg1, short arg2) {
 }
 
 /// $C19A43
-ushort unknownC19A43() {
+ushort displayEscargoExpressItems() {
 	ubyte* x18 = &temporaryTextBuffer[statusEquipWindowText7.length];
 	backupCurrentWindowTextAttributes(&windowTextAttributesBackup);
 	createWindow(Window.unknown0d);
@@ -5187,7 +5187,7 @@ ushort itemStoreSelection(short store) {
 	}
 	moveCurrentTextCursor(0, 0);
 	printMenuOptionTable(1, 0, 0);
-	unknownC11F5A(&setHPPPWindowModeItem);
+	setMenuCallback(&setHPPPWindowModeItem);
 	unknownC19CDD();
 	ushort x1A = selectionMenu(1);
 	unknownC19D49();
@@ -5364,7 +5364,7 @@ void printEquipmentStats(short character) {
 }
 
 /// $C1A778
-void unknownC1A778(short arg1) {
+void printEquipmentAndStats(short arg1) {
 	compareEquipmentMode = 0;
 	printEquipment(arg1);
 	printEquipmentStats(arg1);
@@ -5416,16 +5416,16 @@ void handleEquipMenu(short character) {
 		characterForEquipMenu = cast(ubyte)(character + 1);
 		switch (x1C) {
 			case 1:
-				unknownC11F5A(&printStatsWithNewWeapon);
+				setMenuCallback(&printStatsWithNewWeapon);
 				break;
 			case 2:
-				unknownC11F5A(&printStatsWithNewBodyGear);
+				setMenuCallback(&printStatsWithNewBodyGear);
 				break;
 			case 3:
-				unknownC11F5A(&printStatsWithNewArmsGear);
+				setMenuCallback(&printStatsWithNewArmsGear);
 				break;
 			case 4:
-				unknownC11F5A(&printStatsWithNewOtherGear);
+				setMenuCallback(&printStatsWithNewOtherGear);
 				break;
 			default: break;
 		}
@@ -5433,7 +5433,7 @@ void handleEquipMenu(short character) {
 		openEquipSelectWindow(1);
 		short x18_2 = selectionMenu(1);
 		closeEquipSelectWindow();
-		unknownC11F8A();
+		resetMenuCallback();
 		if (x18_2 == -1) {
 			switch (x1C) {
 				case 1:
@@ -5454,7 +5454,7 @@ void handleEquipMenu(short character) {
 			equipItem(cast(short)(character + 1), x18_2);
 		}
 		closeWindow(Window.equipMenuItemlist);
-		unknownC1A778(cast(short)(character + 1));
+		printEquipmentAndStats(cast(short)(character + 1));
 	}
 }
 
@@ -5478,11 +5478,11 @@ short unknownC1AA5D() {
 	short x16 = gameState.partyMembers[0];
 	while (true) {
 		if (gameState.playerControlledPartyMemberCount == 1) {
-			unknownC1A778(x16);
+			printEquipmentAndStats(x16);
 		}
 		if (gameState.playerControlledPartyMemberCount != 1) {
 			openEquipSelectWindow(0);
-			x16 = charSelectPrompt(0, 1, &unknownC1A778, null);
+			x16 = charSelectPrompt(0, 1, &printEquipmentAndStats, null);
 			closeEquipSelectWindow();
 		} else {
 			x16 = gameState.partyMembers[0];
@@ -5819,9 +5819,9 @@ short overworldPSIMenu() {
 				unknownC1CA72(psiSelected, TextPalette.normal);
 				printMenuItems();
 			}
-			unknownC11F5A(&unknownC1C8BC);
+			setMenuCallback(&unknownC1C8BC);
 			psiSelected = cast(ubyte)selectionMenu(1);
-			unknownC11F8A();
+			resetMenuCallback();
 			if (psiSelected != 0) {
 				if (onlyOneCharacterWithPSI == 0) {
 					unknownC1CA72(psiSelected, TextPalette.highlighted);
@@ -5913,7 +5913,7 @@ void unknownC1BB71() {
 	while (true) {
 		forceLeftTextAlignment = 1;
 		SelectCharacter:
-		short selectedCharacter = charSelectPrompt(0, 1, &unknownC1952F, null);
+		short selectedCharacter = charSelectPrompt(0, 1, &printAllStats, null);
 		// no character chosen, exit
 		if (selectedCharacter == 0) {
 			break;
@@ -5940,9 +5940,9 @@ void unknownC1BB71() {
 			createWindow(Window.statusMenu);
 			currentFocusWindow = Window.unknown2e;
 			forceLeftTextAlignment = 0;
-			unknownC11F5A(&prepareBattlePSIMenuOptions);
+			setMenuCallback(&prepareBattlePSIMenuOptions);
 			selected = selectionMenu(1);
-			unknownC11F8A();
+			resetMenuCallback();
 			if (selected == 0) {
 				break;
 			}
@@ -5951,9 +5951,9 @@ void unknownC1BB71() {
 			}
 			setWindowFocus(Window.textStandard);
 			lastSelectedPSIDescription = 0xFF;
-			unknownC11F5A(&unknownC1BB06);
+			setMenuCallback(&unknownC1BB06);
 			while (selectionMenu(1) != 0) {}
-			unknownC11F8A();
+			resetMenuCallback();
 			closeWindow(Window.targettingDescription);
 			closeWindow(Window.unknown2f);
 			lastSelectedPSIDescription = 0xFF;
@@ -6074,10 +6074,10 @@ short triggerSpecialEvent(short arg1) {
 			playCredits();
 			break;
 		case 13:
-			unknownC12D17(1);
+			hpPPFlipout(1);
 			break;
 		case 14:
-			unknownC12D17(0);
+			hpPPFlipout(0);
 			break;
 		case 15:
 			for (short i = 0; i < eventFlags.length; i++) {
@@ -6465,9 +6465,9 @@ short battlePSIMenu(BattleMenuSelection* arg1) {
 				printMenuItems();
 			}
 			psiCategoriesPrinted++; //will cause a minor visual glitch after entering and exiting a category menu 65536 times
-			unknownC11F5A(&prepareBattlePSIMenuOptions);
+			setMenuCallback(&prepareBattlePSIMenuOptions);
 			selectedPSICategory = selectionMenu(1);
-			unknownC11F8A();
+			resetMenuCallback();
 			if (selectedPSICategory == 0) {
 				break outer;
 			}
@@ -6478,9 +6478,9 @@ short battlePSIMenu(BattleMenuSelection* arg1) {
 			while (true) { // pick a PSI ability
 				createWindow(Window.textStandard);
 				prepareBattlePSIMenuOptions(selectedPSICategory);
-				unknownC11F5A(&unknownC1C8BC);
+				setMenuCallback(&unknownC1C8BC);
 				selectedPSI = selectionMenu(1);
-				unknownC11F8A();
+				resetMenuCallback();
 				if (selectedPSI == 0) {
 					break;
 				}
@@ -7462,9 +7462,9 @@ short fileSelectMenu(short arg1) {
 		corruptionCheck();
 		while (fadeParameters.step != 0) { snes.wait(); }
 		changeMusic(Music.setupScreen);
-		unknownC11F5A(&unknownC1ECD1);
+		setMenuCallback(&unknownC1ECD1);
 		currentSaveSlot = cast(ubyte)selectionMenu(0);
-		unknownC11F8A();
+		resetMenuCallback();
 	}
 	loadGameSlot(cast(short)(currentSaveSlot - 1));
 	return currentSaveSlot;
@@ -7546,7 +7546,7 @@ short handleFileDeleteMenu() {
 	printNumber(currentSaveSlot);
 	printLetterVWF(ebChar(':'));
 	moveCurrentTextCursor(2, 1);
-	unknownC1931B(1);
+	displayCharacterName(1);
 	moveCurrentTextCursor(8, 1);
 	printString(fileSelectTextLevel.length, &fileSelectTextLevel[0]);
 	moveCurrentTextCursor(12, 1);
@@ -7663,7 +7663,7 @@ short openFlavourMenu() {
 		}
 	}
 	printMenuItemsPreselected(gameState.textFlavour - 1);
-	unknownC11F5A(&unknownC1EC8F);
+	setMenuCallback(&unknownC1EC8F);
 	short x16 = selectionMenu(1);
 	if (x16 != 0) {
 		gameState.textFlavour = cast(ubyte)x16;
@@ -7841,11 +7841,11 @@ void fileMenuLoop() {
 								}
 								closeAllWindows();
 								setInstantPrinting();
-								for (short i = 0; 4 > i; i++, unknownC1931B(i)) {
+								for (short i = 0; 4 > i; i++, displayCharacterName(i)) {
 									createWindow(cast(short)(Window.fileSelectNamingConfirmationNess + i));
 								}
 								createWindow(Window.fileSelectNamingConfirmationKing);
-								unknownC1931B(7);
+								displayCharacterName(7);
 								createWindow(Window.fileSelectNamingConfirmationFood);
 								printString(fileSelectTextFavoriteFood.length, &fileSelectTextFavoriteFood[0]);
 								short x = getTextWidth(cast(short)strlen(cast(char*)&gameState.favouriteFood[0]), 0, &gameState.favouriteFood[0]);
