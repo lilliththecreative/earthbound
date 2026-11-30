@@ -1276,7 +1276,7 @@ short getLivingPartyMemberCount() {
 
 // unused (formerly part of [1C 11] CC?)
 /// $C2277C
-short unknownC2277C() {
+short displayPartyDescription() {
 	for (short i = 0; i < gameState.playerControlledPartyMemberCount; i++) {
 		short partyMember = gameState.partyMemberIndex[i];
 		if ((partyCharacters[partyMember].afflictions[0] != 1) && (partyCharacters[partyMember].afflictions[0] != 2)) {
@@ -2387,7 +2387,7 @@ void removeUsedItem() {
 }
 
 /// $C24434
-short unknownC24434(Battler* attacker) {
+short getRandomTarget(Battler* attacker) {
 	attacker.currentTarget = cast(ubyte)(randLimit(cast(short)(numBattlersInFrontRow + numBattlersInBackRow)) + 1);
 	if (attacker.currentTarget > numBattlersInFrontRow) {
 		return backRowBattlers[attacker.currentTarget - numBattlersInFrontRow - 1];
@@ -2448,7 +2448,7 @@ void chooseTarget(Battler* attacker) {
 					}
 				} else {
 					while (true) {
-						if (checkIfValidTarget(unknownC24434(attacker)) != 0) {
+						if (checkIfValidTarget(getRandomTarget(attacker)) != 0) {
 							return;
 						}
 					}
@@ -2456,7 +2456,7 @@ void chooseTarget(Battler* attacker) {
 			} else {
 				if (battleActionTable[attacker.currentAction].direction == ActionDirection.enemy) {
 					while (true) {
-						if (checkIfValidTarget(unknownC24434(attacker)) != 0) {
+						if (checkIfValidTarget(getRandomTarget(attacker)) != 0) {
 							return;
 						}
 					}
