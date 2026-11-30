@@ -4975,7 +4975,7 @@ void reloadMapBlockEventChanges() {
  * Original_Address: $(DOLLAR)C4734C
  */
 short actionScriptRerenderRow(short y) {
-	unknownC01A63(bg1XPosition / 8, y);
+	rerenderRow(bg1XPosition / 8, y);
 	return y;
 }
 
@@ -8612,7 +8612,7 @@ short respawn() {
 	for (short i = 0; i < maxEntities; i++) {
 		entityCollidedObjects[i] = EntityCollision.nothing;
 	}
-	unknownC064D4();
+	unqueueInteraction();
 	dadPhoneQueued = 0;
 	playerIntangibilityFrames = 0;
 	spawnBuzzBuzz();

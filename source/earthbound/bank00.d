@@ -660,7 +660,7 @@ void reloadMapAtPosition(short x, short y) {
 /// $C013F6
 void loadMapAtPosition(short x, short y) {
 	tracef("Loading map at %s,%s", x, y);
-	unknownC02194();
+	clearEntities();
 	screenXPixels = x;
 	screenXPixelsCopy = x;
 	screenYPixels = y;
@@ -904,7 +904,7 @@ void reloadMapCurrentLocation() {
 }
 
 /// $C01A63
-void unknownC01A63(short x, short y) {
+void rerenderRow(short x, short y) {
 	loadMapRowVRAM(x, y);
 }
 
@@ -1161,7 +1161,7 @@ void deleteOverworldEntity(short entity) {
 }
 
 /// $C02194
-void unknownC02194() {
+void clearEntities() {
 	magicButterfly = 0;
 	enemySpawnTooManyEnemiesFailureCount = 0;
 	overworldEnemyCount = 0;
@@ -1688,7 +1688,7 @@ uint getNewY(short direction, uint baseY, short flags) {
 
 // unused
 /// $(DOLLAR)C0329F
-void unknownC0329F(short character) {
+void resetCharacterAfflictions(short character) {
 	partyCharacters[character].afflictions[0] = 0;
 	for(short i = 1; i < 7; i++) {
 		partyCharacters[character].afflictions[i] = 0;
@@ -1779,7 +1779,7 @@ void updateParty() {
 }
 
 /// $C0369B
-short unknownC0369B(short id) {
+short incrementPartyMemberIndices(short id) {
 	short x18 = 0;
 	if (id >= 5) {
 		while(true) {
@@ -1859,7 +1859,7 @@ short unknownC0369B(short id) {
 }
 
 /// $C03903
-void unknownC03903(short id) {
+void decrementPartyMemberIndices(short id) {
 	short i;
 	for (i = 0; (gameState.partyMemberIndex[i] != id) && (i != 6); i++) {}
 	if (i == 6) {
@@ -1911,7 +1911,7 @@ void unknownC03A24() {
 		if (gameState.partyMembers[i] == 0) {
 			break;
 		}
-		unknownC0369B(gameState.partyMembers[i]);
+		incrementPartyMemberIndices(gameState.partyMembers[i]);
 	}
 	unread7E5D7E = 0;
 	footstepSoundID = cast(short)(gameState.specialGameState * 2);
@@ -1953,9 +1953,9 @@ void unknownC03A94(short arg1) {
 		movingPartyMemberEntityID = gameState.partyEntities[i];
 		short x12;
 		if (gameState.specialGameState != SpecialGameState.useMiniSprites) {
-			x12 = createOverworldEntity(unknownC0780F(gameState.partyMemberIndex[i] - 1, 0, &partyCharacters[i]), characterInitialEntityData[gameState.partyMemberIndex[i] - 1].actionScript, gameState.partyEntities[i], gameState.leaderX.integer, gameState.leaderY.integer);
+			x12 = createOverworldEntity(determinePartyMemberSprite(gameState.partyMemberIndex[i] - 1, 0, &partyCharacters[i]), characterInitialEntityData[gameState.partyMemberIndex[i] - 1].actionScript, gameState.partyEntities[i], gameState.leaderX.integer, gameState.leaderY.integer);
 		} else {
-			x12 = createOverworldEntity(unknownC0780F(gameState.partyMemberIndex[i] - 1, 10, &partyCharacters[i]), characterInitialEntityData[gameState.partyMemberIndex[i] - 1].actionScript, gameState.partyEntities[i], gameState.leaderX.integer, gameState.leaderY.integer);
+			x12 = createOverworldEntity(determinePartyMemberSprite(gameState.partyMemberIndex[i] - 1, 10, &partyCharacters[i]), characterInitialEntityData[gameState.partyMemberIndex[i] - 1].actionScript, gameState.partyEntities[i], gameState.leaderX.integer, gameState.leaderY.integer);
 		}
 		entitySpriteMapFlags[gameState.partyEntities[i]] = x14;
 		entityCallbackFlags[gameState.partyEntities[i]] = x1A_2;
@@ -1971,7 +1971,7 @@ void unknownC03A94(short arg1) {
 	checkMovementMapCollision(gameState.leaderX.integer, gameState.leaderY.integer, gameState.firstPartyMemberEntity, Direction.down);
 	pendingInteractions = x02;
 	if (ladderStairsTileX != -1) {
-		unknownC07526(ladderStairsTileX, ladderStairsTileY);
+		interactMapObject(ladderStairsTileX, ladderStairsTileY);
 	}
 }
 
@@ -2182,7 +2182,7 @@ void startAutoMovementDemo(DemoEntry* arg1) {
 
 // unused
 /// $C04049
-void unknownC04049() {
+void stopAutoMovementDemo() {
 	demoFramesLeft = 0;
 }
 
@@ -2240,7 +2240,7 @@ short mapInputToDirection(short style) {
 }
 
 /// $C04116
-short unknownC04116(short direction) {
+short findCheckableNPC(short direction) {
 	short x = cast(short)(npcSearchXOffsets[direction] + gameState.leaderX.integer);
 	short y = cast(short)(npcSearchYOffsets[direction] + gameState.leaderY.integer);
 	short intangibilityBackup = playerIntangibilityFrames;
@@ -2271,32 +2271,32 @@ short unknownC04116(short direction) {
 }
 
 /// $C041E3
-short unknownC041E3() {
+short testNearbyCheckableNPC() {
 	short directionCardinal = cast(short)(gameState.leaderDirection & 0xFFFE);
 	short tmpDirection = directionCardinal;
 	// try finding something in front of the player
-	short a = unknownC04116(tmpDirection);
+	short a = findCheckableNPC(tmpDirection);
 	if ((a != -1) && (a != 0)) {
 		return tmpDirection;
 	}
 	// try finding something to the right of the player
 	tmpDirection = (tmpDirection + 2) & 7;
 	gameState.leaderDirection = tmpDirection;
-	a = unknownC04116(tmpDirection);
+	a = findCheckableNPC(tmpDirection);
 	if ((a != -1) && (a != 0)) {
 		return tmpDirection;
 	}
 	// try finding something to the left of the player
 	tmpDirection = (tmpDirection + 4) & 7;
 	gameState.leaderDirection = tmpDirection;
-	a = unknownC04116(tmpDirection);
+	a = findCheckableNPC(tmpDirection);
 	if ((a != -1) && (a != 0)) {
 		return tmpDirection;
 	}
 	// try finding something behind the player
 	tmpDirection = (tmpDirection - 2) & 7;
 	gameState.leaderDirection = tmpDirection;
-	a = unknownC04116(tmpDirection);
+	a = findCheckableNPC(tmpDirection);
 	if ((a != -1) && (a != 0)) {
 		return tmpDirection;
 	}
@@ -2309,7 +2309,7 @@ short unknownC041E3() {
 ushort findNearbyCheckableNPC() {
 	interactingNPCID = -1;
 	interactingNPCEntity = -1;
-	short x10 = unknownC041E3();
+	short x10 = testNearbyCheckableNPC();
 	if ((x10 != -1) && (entityDirections[gameState.firstPartyMemberEntity] != x10)) {
 		gameState.leaderDirection = x10;
 		entityDirections[gameState.firstPartyMemberEntity] = x10;
@@ -2321,12 +2321,12 @@ ushort findNearbyCheckableNPC() {
 /// $C042C2
 void faceOppositeLeader(short arg1) {
 	entityDirections[arg1] = oppositeCardinals[gameState.leaderDirection];
-	unknownC09907(arg1);
+	resetEntityDelta(arg1);
 	updateEntitySprite(arg1);
 }
 
 /// $C042EF
-short unknownC042EF(short direction) {
+short findTalkableNPC(short direction) {
 	short x = cast(short)(npcSearchXOffsets[direction] + gameState.leaderX.integer);
 	short y = cast(short)(npcSearchYOffsets[direction] + gameState.leaderY.integer);
 	short x12 = playerIntangibilityFrames;
@@ -2357,24 +2357,24 @@ short unknownC042EF(short direction) {
 }
 
 /// $C043BC
-short unknownC043BC() {
+short testNearbyTalkableNPC() {
 	short x10 = cast(short)(gameState.leaderDirection & 0xFFFE);
-	short a = unknownC042EF(cast(short)(gameState.leaderDirection & 0xFFFE));
+	short a = findTalkableNPC(cast(short)(gameState.leaderDirection & 0xFFFE));
 	if ((a != -1) && (a != 0)) {
 		return cast(short)(gameState.leaderDirection & 0xFFFE);
 	}
 	gameState.leaderDirection = (((gameState.leaderDirection & 0xFFFE) + 2) & 7);
-	a = unknownC042EF(gameState.leaderDirection);
+	a = findTalkableNPC(gameState.leaderDirection);
 	if ((a != -1) && (a != 0)) {
 		return cast(short)(gameState.leaderDirection & 0xFFFE);
 	}
 	gameState.leaderDirection = ((gameState.leaderDirection + 4) & 7);
-	a = unknownC042EF(gameState.leaderDirection);
+	a = findTalkableNPC(gameState.leaderDirection);
 	if ((a != -1) && (a != 0)) {
 		return cast(short)(gameState.leaderDirection & 0xFFFE);
 	}
 	gameState.leaderDirection = ((gameState.leaderDirection - 2) & 7);
-	a = unknownC042EF(gameState.leaderDirection);
+	a = findTalkableNPC(gameState.leaderDirection);
 	if ((a != -1) && (a != 0)) {
 		return cast(short)(gameState.leaderDirection & 0xFFFE);
 	}
@@ -2386,7 +2386,7 @@ short unknownC043BC() {
 ushort findNearbyTalkableNPC() {
 	interactingNPCID = -1;
 	interactingNPCEntity = -1;
-	short x10 = unknownC043BC();
+	short x10 = testNearbyTalkableNPC();
 	if ((x10 != -1) && (entityDirections[gameState.firstPartyMemberEntity] != x10)) {
 		gameState.leaderDirection = x10;
 		entityDirections[gameState.firstPartyMemberEntity] = x10;
@@ -2469,7 +2469,7 @@ void handleNormalMovement() {
 		movementOK = false;
 	}
 	if (ladderStairsTileX != 0xFFFF) {
-		movementOK = unknownC07526(ladderStairsTileX, ladderStairsTileY);
+		movementOK = interactMapObject(ladderStairsTileX, ladderStairsTileY);
 	} else if ((gameState.walkingStyle == WalkingStyle.ladder) || (gameState.walkingStyle == WalkingStyle.rope)) {
 		gameState.walkingStyle = WalkingStyle.normal;
 	}
@@ -2537,7 +2537,7 @@ void handleEscalatorMovement() {
 	ladderStairsTileX = 0xFFFF;
 	checkMovementMapCollision(gameState.leaderX.integer, gameState.leaderY.integer, gameState.firstPartyMemberEntity, direction);
 	if (ladderStairsTileX != -1) {
-		unknownC07526(ladderStairsTileX, ladderStairsTileY);
+		interactMapObject(ladderStairsTileX, ladderStairsTileY);
 	}
 	if (1 != 0) { //wat
 		gameState.leaderX.combined += horizontalMovementSpeeds[WalkingStyle.escalator].directionSpeeds[direction].combined;
@@ -2665,7 +2665,7 @@ void switchToCameraMode3() {
 }
 
 /// $C04AAD
-void unknownC04AAD() {
+void handleCameraMode3() {
 	if (--cameraMode3FramesLeft != 0) {
 		short x10 = mapInputToDirection(gameState.walkingStyle);
 		if (x10 == -1) {
@@ -2713,7 +2713,7 @@ void handleSpecialCamera() {
 			moveCameraToEntity();
 			break;
 		case CameraMode.unknown3:
-			unknownC04AAD();
+			handleCameraMode3();
 			break;
 		default:
 			break;
@@ -2899,7 +2899,7 @@ void tryShowHPAlert(short character) {
 }
 
 /// $C04FFE
-ushort unknownC04FFE() {
+ushort dealOverworldDamage() {
 	ushort result = 0;
 	ushort x02;
 	ushort x04;
@@ -3831,7 +3831,7 @@ void actionScriptSetEntityToEntityCollisionProspectiveNPC() {
 }
 
 /// $C064D4
-void unknownC064D4() {
+void unqueueInteraction() {
 	nextQueuedInteraction = 0;
 	currentQueuedInteraction = 0;
 	currentQueuedInteractionType = -1;
@@ -4015,7 +4015,7 @@ void changeMapMusicImmediately() {
 }
 
 /// $C069F7
-short unknownC069F7() {
+short getDefaultMusic() {
 	loadSectorMusic(gameState.leaderX.integer, gameState.leaderY.integer);
 	return nextMapMusicTrack;
 }
@@ -4198,7 +4198,7 @@ immutable short[4] stairInputDirectionMap = [Direction.left, Direction.right, Di
 
 // unused
 /// $C06E1A
-void unknownC06E1A() {
+void endStairMovement() {
 	stairsDirection = -1;
 	gameState.walkingStyle = WalkingStyle.normal;
 	playerMovementFlags = 0;
@@ -4314,7 +4314,7 @@ void getOffStairs() {
 }
 
 /// $C0705F
-short unknownC0705F(ushort arg1) {
+short determineStairMovementDirection(ushort arg1) {
 	short result = 1;
 	switch (arg1) {
 		case StairDirection.upRight:
@@ -4355,7 +4355,7 @@ void interactStairs(ushort direction, short x, short y) {
 	short xDest;
 	short yDest;
 	if (gameState.walkingStyle == 0) { //getting on stairs
-		if (unknownC0705F(direction) != 0) {
+		if (determineStairMovementDirection(direction) != 0) {
 			return;
 		}
 		gameState.leaderDirection = autoMovementDirection;
@@ -4489,7 +4489,7 @@ byte getMapObjectAt(short x, short y) {
 }
 
 /// $C07526
-bool unknownC07526(short x, short y) {
+bool interactMapObject(short x, short y) {
 	version(noUndefinedBehaviour) {
 		bool result = true;
 	} else {
@@ -4632,7 +4632,7 @@ void updateMiniGhostPosition() {
 }
 
 /// $C0780F
-short unknownC0780F(short characterID, short walkingStyle, PartyCharacter* character) {
+short determinePartyMemberSprite(short characterID, short walkingStyle, PartyCharacter* character) {
 	short y = 0;
 	if ((characterID == 0) && (disabledTransitions == 0) && (pajamaFlag != 0)) {
 		return OverworldSprite.nessInPajamas;
@@ -4750,7 +4750,7 @@ void doPartyMovementFrame(short characterID, short walkingStyle, short entityID)
 	const short x16 = walkingStyle;
 	const short x14 = characterID;
 	movingPartyMemberEntityID = x04;
-	short x12 = unknownC0780F(x14, x02, currentPartyMemberTick);
+	short x12 = determinePartyMemberSprite(x14, x02, currentPartyMemberTick);
 	if (x12 == -1) {
 		entityAnimationFrames[x04] = x12;
 	} else {
@@ -5834,7 +5834,7 @@ void initializeEntitySubsystem() {
 }
 
 /// $C09279
-void unknownC09279() {
+void jumpToTemporaryPointer() {
 	assert(0, "Not used");
 }
 
@@ -6517,7 +6517,7 @@ const(ubyte)* actionScriptCommand39(const(ubyte)* script) {
 }
 
 /// $C09907
-void unknownC09907(short arg1) {
+void resetEntityDelta(short arg1) {
 	entityDeltaXFractionTable[arg1] = 0;
 	entityDeltaXTable[arg1] = 0;
 	entityDeltaYFractionTable[arg1] = 0;
@@ -7195,7 +7195,7 @@ short unknownC09D3E(short entityOffset, short y, out short finalX) {
 
 // unused
 /// $C09D60 - search for a script in an entity's active scripts?
-short unknownC09D60(short entityOffset, short search) {
+short findEntityScript(short entityOffset, short search) {
 	short script = entityScriptIndexTable[entityOffset / 2];
 	if (script == search) {
 		return 0;
@@ -7499,7 +7499,7 @@ short testEntityMovementCommon(short offset) {
 }
 
 /// $C09F3B
-void unknownC09F3BUnusedEntry() {
+void entityBackupUnusedEntry() {
 	currentEntityOffset = -1;
 	backupEntityCallbackFlagsAndDisable();
 }
@@ -7638,7 +7638,7 @@ void moveRelativeToBG3() {
 
 // unused
 /// $C0A089
-void unknownC0A089() {
+void moveRelativeToBG3Unused() {
 	entityAbsXTable[currentActiveEntityOffset / 2] += bg3XPosition;
 	entityAbsYTable[currentActiveEntityOffset / 2] += bg3YPosition;
 }
@@ -8039,7 +8039,7 @@ void unknownC0A3A4(short, short id) {
 
 /// $C0A443
 //what a mess
-void unknownC0A443() {
+void actionscriptUpdateEntitySprite() {
 	ubyte actionScriptVar00 = (playerHasMovedSinceMapLoad + currentEntitySlot >> 3) & 1;
 	ubyte actionScriptVar02 = cast(ubyte)((entityDirections[currentActiveEntityOffset / 2] * 2) | actionScriptVar00);
 	if (((entityWalkingStyles[currentActiveEntityOffset / 2] >> 8) | ((entityWalkingStyles[currentActiveEntityOffset / 2] &0xFF) << 8) | actionScriptVar02) == entityAnimationFingerprints[currentActiveEntityOffset / 2]) {
@@ -8276,13 +8276,13 @@ short actionScriptTestCollisionEnabled() {
 
 // unused
 /// $C0A6C5
-short unknownC0A6C5(short, ref const(ubyte)* arg2) {
+short actionscriptGetObstacleFlags(short, ref const(ubyte)* arg2) {
 	return entityObstacleFlags[currentActiveEntityOffset / 2];
 }
 
 // unused
 /// $C0A6CB
-short unknownC0A6CB(short, ref const(ubyte)* arg2) {
+short actionscriptGetPathfindingState(short, ref const(ubyte)* arg2) {
 	return entityPathfindingState[currentActiveEntityOffset / 2];
 }
 
@@ -8695,7 +8695,7 @@ void actionScriptUpdateSpriteDirection(short, ref const(ubyte)* arg2) {
 }
 
 /// $C0AAAC
-void unknownC0AAAC() {
+void actionscriptUpdateEntitySpriteFrameCurrent() {
 	spriteUpdateEntityOffset = currentActiveEntityOffset;
 	updateEntitySpriteFrameCurrent();
 }
@@ -8712,13 +8712,13 @@ void actionScriptPerformPaletteFade(short, ref const(ubyte)* arg2) {
 }
 
 /// $C0AACD
-short unknownC0AACD() {
+short actionscriptReturn2() {
 	return 2;
 }
 
 // unused
 /// $C0AAD1
-void unknownC0AAD1() {
+void actionscriptReturn4() {
 	// X = 4? BUT WHAT COULD IT MEAN?!??!?!?!?1/1/1/?/11/1one
 }
 
@@ -8837,7 +8837,7 @@ const(OverlayScript)* updateOverlayFrame(const(SpriteMap)** arg1, out ushort fra
 }
 
 /// $C0AD9F
-void unknownC0AD9F() {
+void scrollBG3() {
 	snes.BG3VOFS = bg3YPosition;
 }
 
@@ -9520,7 +9520,7 @@ void ebMain() {
 				}
 			}
 		}
-		if (!unknownC04FFE() && respawn()) {
+		if (!dealOverworldDamage() && respawn()) {
 			goto RestartGame;
 		}
 		if (debugging && ((padState[0] & Pad.start) != 0) && ((padState[0] & Pad.select) == 0)) {
@@ -9805,7 +9805,7 @@ void updateActiveGiftBoxState() {
 }
 
 /// $C0C35D
-short unknownC0C35D() {
+short testLeaderHasMoved() {
 	return gameState.leaderHasMoved;
 }
 
@@ -9883,7 +9883,7 @@ short testPartyLeaderDistanceCloseIntangibility() {
 
 // unused
 /// $C0C4CF
-immutable short[] unknownC0C4CF = [0, 1, 2, 0, 7, 6, 4, 5, 6, 4, 3, 2];
+immutable short[] unusedDirectionTable = [0, 1, 2, 0, 7, 6, 4, 5, 6, 4, 3, 2];
 
 // unused
 /// $C0C4CF
@@ -9929,7 +9929,7 @@ short getOppositeDirectionFromPlayerToEntity() {
 
 // unused
 /// $C0C615
-short unknownC0C615() {
+short getEntityDirectionFromFear() {
 	if (isEntityWeak() != 0) {
 		return getOppositeDirectionFromPlayerToEntity();
 	}
@@ -10033,7 +10033,7 @@ void updateEntitySurfaceFlags() {
 
 // unused
 /// $C0C808
-void unknownC0C808() {
+void getEntitySurfaceFlags() {
 	getSurfaceFlagsHorizontal(entityAbsXTable[currentEntitySlot], cast(short)(entityAbsYTable[currentEntitySlot] - entityAbsZTable[currentEntitySlot]), currentEntitySlot);
 }
 
@@ -10370,7 +10370,7 @@ unittest {
 }
 
 /// $C0D0E6
-short unknownC0D0E6() {
+short enemyTeleport() {
 	if ((testPartyLeaderDistanceFar() == 0) && (entityPathfindingState[currentEntitySlot] != PathfindingState.done)) {
 		entityAbsXTable[currentEntitySlot] = gameState.leaderX.integer;
 		entityAbsYTable[currentEntitySlot] = gameState.leaderY.integer;
@@ -10653,7 +10653,7 @@ short tryBattleStart() {
 }
 
 /// $C0D77F
-void unknownC0D77F() {
+void freezeOtherEntitiesExceptPartyLeader() {
 	for (short i = 0; i < maxEntities; i++) {
 		if (i == currentEntitySlot) {
 			continue;
@@ -10857,7 +10857,7 @@ short scheduleOverworldTask(short arg1, void function() arg2) {
 
 // unused
 /// $C0DC38
-void unknownC0DC38(short task) {
+void endOverworldTask(short task) {
 	overworldTasks[task].framesLeft = 0;
 }
 
@@ -11951,5 +11951,5 @@ void creditsScrollFrame() {
 	}
 	creditsScrollPosition.combined += 0x4000;
 	bg3YPosition = creditsScrollPosition.integer;
-	unknownC0AD9F();
+	scrollBG3();
 }

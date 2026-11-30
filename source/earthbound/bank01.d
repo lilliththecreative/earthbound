@@ -4275,7 +4275,7 @@ void* cc1FTree(DisplayTextState* arg1, ubyte arg2) {
 		case 0x02:
 			return &cc1F02;
 		case 0x03:
-			setOverworldMusicOverride(unknownC069F7(), 0);
+			setOverworldMusicOverride(getDefaultMusic(), 0);
 			break;
 		case 0x04:
 			return &cc1F04;
@@ -7680,7 +7680,7 @@ void fileMenuLoop() {
 		currentSaveSlot = cast(ubyte)(config.autoLoadFile.get + 1);
 		loadGameSlot(config.autoLoadFile.get);
 		if (gameState.favouriteThing[1] != 0) {
-			unknownC064D4();
+			unqueueInteraction();
 			reloadHotspots();
 			respawnX = gameState.leaderX.integer;
 			respawnY = gameState.leaderY.integer;
@@ -7721,7 +7721,7 @@ void fileMenuLoop() {
 			gameState.unknownC3 = 1;
 			respawnX = gameState.leaderX.integer;
 			respawnY = gameState.leaderY.integer;
-			unknownC064D4();
+			unqueueInteraction();
 			setLeaderLocation(0x840, 0x6E8);
 			displayTextWindowless(getTextBlock("MSG_EVT_PROLOGUE_NEW"));
 			setEventFlag(EventFlag.sysMonsterOff, 1);
@@ -7738,7 +7738,7 @@ void fileMenuLoop() {
 						closeFocusWindow();
 						continue;
 					case 1: //Start Game
-						unknownC064D4();
+						unqueueInteraction();
 						reloadHotspots();
 						respawnX = gameState.leaderX.integer;
 						respawnY = gameState.leaderY.integer;
@@ -7904,7 +7904,7 @@ void fileMenuLoop() {
 								gameState.unknownC3 = 1;
 								respawnX = gameState.leaderX.integer;
 								respawnY = gameState.leaderY.integer;
-								unknownC064D4();
+								unqueueInteraction();
 								setLeaderLocation(0x840, 0x6E8);
 								displayTextWindowless(getTextBlock("MSG_EVT_PROLOGUE_NEW"));
 								setEventFlag(EventFlag.sysMonsterOff, 1);

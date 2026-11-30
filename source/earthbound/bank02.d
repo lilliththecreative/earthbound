@@ -1345,7 +1345,7 @@ void addCharToParty(short id) {
 			gameState.partyMembers[j] = gameState.partyMembers[--j];
 		}
 		gameState.partyMembers[i] = cast(ubyte)id;
-		entityCallbackFlags[unknownC0369B(id)] |= (EntityCallbackFlags.tickDisabled | EntityCallbackFlags.moveDisabled);
+		entityCallbackFlags[incrementPartyMemberIndices(id)] |= (EntityCallbackFlags.tickDisabled | EntityCallbackFlags.moveDisabled);
 		if (id <= 4) {
 			updatePartyTeddyBears();
 			reinitializeItemTransformations();
@@ -1371,7 +1371,7 @@ void removeCharFromParty(short id) {
 		}
 		i--;
 		gameState.partyMembers[i] = 0;
-		unknownC03903(id);
+		decrementPartyMemberIndices(id);
 		if (id <= 4) {
 			updatePartyTeddyBears();
 			reinitializeItemTransformations();
